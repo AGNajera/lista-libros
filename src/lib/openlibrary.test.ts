@@ -194,3 +194,48 @@ describe('buscarLibros', () => {
 		]);
 	});
 });
+
+describe('buscarLibros por ISBN', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it.each([
+		['978-607-07-5040-3', '9786070750403'],
+		['ISBN 978-607-07-5041-0', '9786070750410'],
+		['isbn:9786070750427', '9786070750427'],
+		['ISBN-13: 978-607-07-5043-4', '9786070750434'],
+		['ISBN-10: 607-07-5040-X', '607075040X'],
+	])('consulta «%s» usando el parámetro isbn=%s y conserva el ISBN en el resultado', async (consulta, esperado) => {
+		const pedidas: string[] = [];
+		vi.stubGlobal('fetch', async (url: string) => {
+			pedidas.push(url);
+			return Response.json({
+				numFound: 1,
+				docs: [
+					{
+						key: '/works/OL17930368W',
+						title: 'Hábitos atómicos',
+						author_name: ['James Clear'],
+						editions: {
+							docs: [
+								{
+									key: '/books/OL51155019M',
+									title: 'Hábitos atómicos',
+									language: ['spa'],
+									isbn: [esperado],
+									publisher: ['Editorial Diana'],
+									publish_date: ['2019'],
+								},
+							],
+						},
+					},
+				],
+			});
+		});
+
+		const resultado = await buscarLibros(consulta);
+		const url = new URL(pedidas[0]);
+		expect(url.searchParams.get('isbn')).toBe(esperado);
+		expect(url.searchParams.has('q')).toBe(false);
+		expect(resultado.libros[0]?.isbn).toBe(esperado);
+	});
+});

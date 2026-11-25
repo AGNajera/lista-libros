@@ -62,6 +62,12 @@ const CAMPOS = [
 	'editions.publish_date',
 ].join(',');
 
+/** Devuelve el ISBN limpio (10 o 13 dígitos) si la consulta es un ISBN, con o sin prefijo. */
+export function normalizarIsbn(consulta: string): string | undefined {
+	const limpio = consulta.replace(/^isbn(?:(?:[- ]?(?:10|13))[:\s]+|[:\s]+)/i, '').replace(/[-\s]/g, '');
+	return /^(97[89])?\d{9}[\dX]$/i.test(limpio) ? limpio : undefined;
+}
+
 export async function buscarLibros(consulta: string, pagina = 1): Promise<ResultadoBusqueda> {
 	const params = new URLSearchParams({
 		// lang=es hace que Open Library elija, de cada obra, una edición en español si existe.
@@ -70,8 +76,8 @@ export async function buscarLibros(consulta: string, pagina = 1): Promise<Result
 		page: String(pagina),
 		fields: CAMPOS,
 	});
-	const isbn = consulta.replace(/[-\s]/g, '');
-	if (/^(97[89])?\d{9}[\dX]$/i.test(isbn)) params.set('isbn', isbn);
+	const isbn = normalizarIsbn(consulta);
+	if (isbn) params.set('isbn', isbn);
 	else params.set('q', consulta);
 
 	const datos = await pedir<{ numFound: number; docs: DocBusqueda[] }>(`/search.json?${params}`);
@@ -132,8 +138,8 @@ interface Edicion {
 /** Open Library entrega las ediciones de una obra por páginas; solo se pide la primera. */
 const LIMITE_EDICIONES = 100;
 
-export const ID_OBRA = /^OL\d+W$/;
-export const ID_EDICION = /^OL\d+M$/;
+const ID_OBRA = /^OL\d+W$/;
+const ID_EDICION = /^OL\d+M$/;
 
 interface OpcionesLibro {
 	/** Autores ya conocidos: con ellos no se piden a Open Library. */
@@ -319,6 +325,6 @@ function mejorIsbn(isbns: string[]): string | undefined {
 	);
 }
 
-export function urlPortada(id: number | undefined, tamano: 'S' | 'M' | 'L' = 'M'): string | undefined {
+export function urlPortada(id: number | undefined, tamano: 'M' | 'L' = 'M'): string | undefined {
 	return id ? `https://covers.openlibrary.org/b/id/${id}-${tamano}.jpg` : undefined;
 }
