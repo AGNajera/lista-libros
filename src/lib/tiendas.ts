@@ -119,7 +119,7 @@ export function urlSucursales(tienda: Tienda, ciudad: Ciudad): string | undefine
 }
 
 /** La tienda cuyo grupo editorial publica esta edición va primero. */
-export function primeroSuCatalogo<T extends Tienda>(tiendas: T[], editorial: string | undefined): T[] {
+export function primeroSuCatalogo(tiendas: Tienda[], editorial: string | undefined): Tienda[] {
 	return [...tiendas].sort((a, b) => Number(esDeSuCatalogo(b, editorial)) - Number(esDeSuCatalogo(a, editorial)));
 }
 

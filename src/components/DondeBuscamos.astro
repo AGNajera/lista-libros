@@ -51,7 +51,6 @@ const filas = TIENDAS.map((tienda) => ({
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		border-top: 1px solid var(--renglon);
 	}
 
 	/* El nombre arriba y el detalle debajo, los dos alineados después del icono, aunque el detalle ocupe dos renglones. */
@@ -60,7 +59,9 @@ const filas = TIENDAS.map((tienda) => ({
 		grid-template-columns: 1.6rem minmax(0, 1fr);
 		align-items: center;
 		gap: 0.15rem 0.75rem;
+		margin-top: -1px;
 		padding: 0.85rem 0;
+		border-top: 1px solid var(--renglon);
 		border-bottom: 1px solid var(--renglon);
 	}
 
